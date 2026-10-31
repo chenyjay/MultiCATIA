@@ -23,6 +23,14 @@ namespace CSharpTest                // CforCATIA_64.dll 的 C# 调用示例
         [DllImport("CforCATIA_64.dll", CallingConvention = CallingConvention.Cdecl)]
         static extern int CforCATIA_GetLastError(byte[] buffer, int bufferSize);
 
+        // 启动新 CATIA 实例监听（就绪后弹窗询问是否初始化宏库）
+        [DllImport("CforCATIA_64.dll", CallingConvention = CallingConvention.Cdecl)]
+        static extern int CforCATIA_StartAutoInitWatch();
+
+        // 停止监听（Shutdown 也会自动停止）
+        [DllImport("CforCATIA_64.dll", CallingConvention = CallingConvention.Cdecl)]
+        static extern void CforCATIA_StopAutoInitWatch();
+
         // 释放 DLL 资源
         [DllImport("CforCATIA_64.dll", CallingConvention = CallingConvention.Cdecl)]
         static extern void CforCATIA_Shutdown();
@@ -51,6 +59,12 @@ namespace CSharpTest                // CforCATIA_64.dll 的 C# 调用示例
                 Console.WriteLine("初始化失败\nInitialization failed: " + GetLastError());
                 return;
             }
+
+            int watchRc = CforCATIA_StartAutoInitWatch();  // 启动新 CATIA 监听
+            if (watchRc != 0)
+                Console.WriteLine("监听启动失败\nWatch start failed: " + GetLastError());
+            else
+                Console.WriteLine("已启动新 CATIA 实例监听：窗口就绪后弹窗询问是否初始化宏库\nAuto-init watch started for new CATIA instances");
 
             Console.WriteLine(new string('=', 40));
             Console.WriteLine("CATIA 多进程连接命令行 Demo\nCATIA Multi-Process Connection Command Line Demo (C# calling C DLL)");

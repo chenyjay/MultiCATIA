@@ -55,6 +55,9 @@ Private Declare Function CforCATIA_Init Lib "CforCATIA_32.dll" () As Long
 Private Declare Function CforCATIA_GetFrontmostObject Lib "CforCATIA_32.dll" (ByRef ptr As Long) As Long
 Private Declare Function CforCATIA_GetLastError Lib "CforCATIA_32.dll" (ByRef buffer As Byte, ByVal bufferSize As Long) As Long
 Private Declare Sub CforCATIA_ReleaseObject Lib "CforCATIA_32.dll" (ByVal ptr As Long)
+' Start/stop watching for new CATIA instances (prompt to init macro library)
+Private Declare Function CforCATIA_StartAutoInitWatch Lib "CforCATIA_32.dll" () As Long
+Private Declare Sub CforCATIA_StopAutoInitWatch Lib "CforCATIA_32.dll" ()
 Private Declare Sub CforCATIA_Shutdown Lib "CforCATIA_32.dll" ()
 
 Private Declare Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByRef Destination As Any, ByRef Source As Any, ByVal Length As Long)
@@ -107,6 +110,7 @@ End Function
 Private Sub Form_Load()
     Dim rc As Long
     rc = CforCATIA_Init()
+    If rc = 0 Then Call CforCATIA_StartAutoInitWatch
     If rc <> 0 Then
         MsgBox "≥ı ºªØ ß∞‹ / Initialization failed: " & GetLastErrorText(), vbExclamation, "¥ÌŒÛ / Error"
     End If

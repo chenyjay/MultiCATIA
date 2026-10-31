@@ -1,5 +1,5 @@
 #Requires AutoHotkey v2.0
-#SingleInstance
+#SingleInstance Force
 #NoTrayIcon
 
 ; 直接模式：由 C# 通过 AutoHotkey 解释器调用，无需与 C# 进程通讯。
@@ -11,6 +11,10 @@ if (A_Args.Length < 2) {
 
 catiaHwnd := Integer(A_Args[1])
 macroDir := A_Args[2]
+
+; 目标 CATIA 进程：关闭弹窗只针对这个进程，不误伤其它 CATIA 实例
+catiaPid := 0
+try catiaPid := WinGetPID(catiaHwnd)
 
 ; 关闭可能弹出的“未知命令”等干扰窗口
 windowTitles := ["超级输入消息", "Power input message", "未知命令：", "Unknown Command:", "Unknown command:", "不可用命令:", "Unavailable command:", "* Syntax Error", "* 语法错误"]
@@ -32,6 +36,7 @@ GroupAdd "宏库标题", "Macro libraries"
 GroupAdd "创建目录标题", "创建新的宏目录"
 GroupAdd "创建目录标题", "Create a new macro directory"
 
+; 定时器只关闭“警告”类弹窗；加载宏库前再对同 PID 窗口做一轮完整清理
 SetTimer 关闭弹框, 1500
 
 ; 主流程：带全局重试。若某次卡死或失败，关闭所有宏窗口后从头再来
@@ -40,6 +45,7 @@ success := false
 lastError := ""
 Loop maxAttempts {
     CloseExistingMacroWindows()
+    关闭同PID窗口()
     result := RunMacroFlow(catiaHwnd, macroDir)
     if (result.success) {
         success := true
@@ -92,6 +98,18 @@ ExitApp datUpdated ? 0 : 1
         }
 }
 
+; 加载宏库前的一轮清理：关闭同 PID 的所有可见顶层窗口（主窗口除外）
+关闭同PID窗口() {
+    global catiaHwnd, catiaPid
+    if (!catiaPid || !WinExist(catiaHwnd))
+        return
+    for hwnd in WinGetList("ahk_pid " catiaPid) {
+        if (hwnd = catiaHwnd)
+            continue
+        try WinClose hwnd
+    }
+}
+
 ; ---------- 流程控制函数 ----------
 
 RunMacroFlow(CATIA句柄, 宏库路径) {
@@ -135,11 +153,11 @@ EnsureCatiaWindow(hwnd) {
     if (!WinExist(hwnd)) {
         return false
     }
-    if (WinGetMinMax(hwnd) = -1) {
-        WinRestore hwnd
-        Sleep 100
-    }
-    return true
+    try WinActivate hwnd
+    ; WinWaitActive 超时会抛异常，必须兜住，否则脚本弹出错误框并卡住
+    active := 0
+    try active := WinWaitActive(hwnd, , 5)
+    return active != 0
 }
 
 CloseExistingMacroWindows() {
@@ -148,9 +166,19 @@ CloseExistingMacroWindows() {
     CloseWindowGroup("创建目录标题")
 }
 
+; 组条件再叠加目标 PID：多个 CATIA 实例同时运行时会话出各自的
+; “宏/宏库/创建目录”窗口，只按标题匹配会先撞上别的实例，导致
+; WinWait 白白等满 15 秒。ahk_pid 与 ahk_group 是 AND 关系。
+宏窗口条件(组名) {
+    global catiaPid
+    if (catiaPid)
+        return "ahk_group " 组名 " ahk_pid " catiaPid
+    return "ahk_group " 组名
+}
+
 CloseWindowGroup(groupName) {
     loop 20 {
-        hwnd := WinExist("ahk_group " groupName)
+        hwnd := WinExist(宏窗口条件(groupName))
         if (!hwnd) {
             break
         }
@@ -164,12 +192,19 @@ CloseWindowGroup(groupName) {
 
 OpenMacrosDialog(CATIA句柄, retries) {
     Loop retries {
-        WinActivate CATIA句柄
-        try WinWaitActive CATIA句柄,, 15
+        ; 先确保目标实例真正激活，否则 Alt+F8 会落到前台其它 CATIA
+        if (!EnsureCatiaWindow(CATIA句柄)) {
+            Sleep 1000
+            continue
+        }
         Send "!{F8}"
-        try {
-            hwnd := WinWait("ahk_group 宏标题",, 15)
-            if (hwnd) {
+        hwnd := 0
+        try hwnd := WinWait(宏窗口条件("宏标题"), , 15)
+        if (hwnd) {
+            ; 校验宏窗口是否属于目标 PID，避免误用其它实例的宏窗口
+            winPid := 0
+            try winPid := WinGetPID(hwnd)
+            if (winPid = catiaPid) {
                 return hwnd
             }
         }
@@ -185,8 +220,13 @@ LoadMacroLibrary(CATIA句柄, 宏标题句柄, 宏库路径) {
     ; 打开“宏库”对话框
     SendMessage(0xF5, 0, 0, "Button2", 宏标题句柄, , , , 60000)
     宏库标题句柄 := 0
-    try {
-        宏库标题句柄 := WinWait("ahk_group 宏库标题",, 15)
+    try 宏库标题句柄 := WinWait(宏窗口条件("宏库标题"), , 15)
+    if (宏库标题句柄) {
+        ; 同样校验 PID，避免误用其它实例的宏库窗口
+        winPid := 0
+        try winPid := WinGetPID(宏库标题句柄)
+        if (winPid != catiaPid)
+            宏库标题句柄 := 0
     }
     if (!宏库标题句柄) {
         return 0
@@ -217,7 +257,7 @@ LoadMacroLibrary(CATIA句柄, 宏标题句柄, 宏库路径) {
         SendMessage 0xF5, 0, 0, "Button3", 宏库标题句柄, , , , 60000
         创建目录句柄 := 0
         try {
-            创建目录句柄 := WinWait("ahk_group 创建目录标题",, 15)
+            创建目录句柄 := WinWait(宏窗口条件("创建目录标题"),, 15)
         }
         if (创建目录句柄) {
             WinActivate(创建目录句柄)

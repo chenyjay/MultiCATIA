@@ -15,6 +15,12 @@ if (!InitDll()) {
     ExitApp
 }
 
+; 启动新 CATIA 实例监听：就绪后弹窗询问是否初始化宏库
+watchRc := StartAutoInitWatch()
+if (watchRc != 0) {
+    MsgBox("监听启动失败: " GetLastErrorText() "`nWatch start failed: " GetLastErrorText(), "提示 / Info", "Icon!")
+}
+
 ; 创建 GUI
 mainGui := Gui(, "AHK 调用 " dllName " 测试 / AHK Test for " dllName)
 mainGui.SetFont("s10", "Microsoft YaHei")
@@ -110,6 +116,11 @@ InitDll() {
     return true
 }
 
+StartAutoInitWatch() {
+    return DllCall(dllPath "\CforCATIA_StartAutoInitWatch", "Cdecl Int")
+}
+
 CforCATIA_Shutdown() {
+    ; Shutdown 内部也会停止监听线程
     DllCall(dllPath "\CforCATIA_Shutdown", "Cdecl")
 }

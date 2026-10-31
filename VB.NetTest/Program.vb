@@ -17,6 +17,12 @@ Module Program                          ' VB.NET 调用 CforCATIA_64.dll 示例
     ' 取 DLL 侧最后一次错误信息
     Declare Function CforCATIA_GetLastError Lib "CforCATIA_64.dll" (buffer() As Byte, bufferSize As Integer) As Integer
 
+    ' 启动新 CATIA 实例监听（就绪后弹窗询问是否初始化宏库）
+    Declare Function CforCATIA_StartAutoInitWatch Lib "CforCATIA_64.dll" () As Integer
+
+    ' 停止监听（Shutdown 也会自动停止）
+    Declare Sub CforCATIA_StopAutoInitWatch Lib "CforCATIA_64.dll" ()
+
     ' 释放 DLL 资源
     Declare Sub CforCATIA_Shutdown Lib "CforCATIA_64.dll" ()
 
@@ -39,6 +45,13 @@ Module Program                          ' VB.NET 调用 CforCATIA_64.dll 示例
         If CforCATIA_Init() <> 0 Then  ' 初始化 DLL（无需授权码）
             Console.WriteLine("初始化失败" & vbCrLf & "Initialization failed: " & GetLastErrorText())
             Return
+        End If
+
+        Dim watchRc As Integer = CforCATIA_StartAutoInitWatch()  ' 启动新 CATIA 监听
+        If watchRc <> 0 Then
+            Console.WriteLine("监听启动失败" & vbCrLf & "Watch start failed: " & GetLastErrorText())
+        Else
+            Console.WriteLine("已启动新 CATIA 实例监听：窗口就绪后弹窗询问是否初始化宏库" & vbCrLf & "Auto-init watch started for new CATIA instances")
         End If
 
         Console.WriteLine(New String("="c, 40))

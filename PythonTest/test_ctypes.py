@@ -71,6 +71,13 @@ def main():
     if rc != 0:
         _wait_exit(f"初始化失败\nInitialization failed: {_get_last_error()}")
 
+    watch_rc = _DLL.CforCATIA_StartAutoInitWatch()        # 启动新 CATIA 监听
+    if watch_rc != 0:
+        print(f"监听启动失败\nWatch start failed: {_get_last_error()}")
+    else:
+        print("已启动新 CATIA 实例监听：窗口就绪后弹窗询问是否初始化宏库\n"
+              "Auto-init watch started for new CATIA instances")
+
     print("=" * 40)
     print("CATIA 多进程连接命令行 Demo\nCATIA Multi-Process Connection Command-Line Demo")
     print("=" * 40)
@@ -123,6 +130,12 @@ def _load_dll():
 
     _DLL.CforCATIA_GetLastError.restype = ctypes.c_int
     _DLL.CforCATIA_GetLastError.argtypes = [ctypes.c_char_p, ctypes.c_int]
+
+    _DLL.CforCATIA_StartAutoInitWatch.restype = ctypes.c_int      # 启动新 CATIA 监听
+    _DLL.CforCATIA_StartAutoInitWatch.argtypes = []
+
+    _DLL.CforCATIA_StopAutoInitWatch.restype = None               # 停止监听（Shutdown 也会停）
+    _DLL.CforCATIA_StopAutoInitWatch.argtypes = []
 
     _DLL.CforCATIA_Shutdown.restype = None
     _DLL.CforCATIA_Shutdown.argtypes = []

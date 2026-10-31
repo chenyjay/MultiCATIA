@@ -1,6 +1,6 @@
 # ConnectMultiCATIA
 
-**English** · [中文](README.zh.md)
+[Changelog](CHANGELOG.md) · **English** · [中文](README.zh.md)
 
 Demo Video:
 

@@ -26,3 +26,17 @@ D:\Documents\WeiyunSync\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATI
 D:\Documents\WeiyunSync\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\obj\Release\CSharpTest.csproj.CoreCompileInputs.cache
 D:\Documents\WeiyunSync\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\obj\Release\CSharpTest.exe
 D:\Documents\WeiyunSync\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\obj\Release\CSharpTest.pdb
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\obj\Release\CSharpTest.exe
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\obj\Release\CSharpTest.pdb
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\bin\Release\CforCATIA_64.dll
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\bin\Release\RunMacroDirect.ahk
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\bin\Release\MultiCATIA.catvbs
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\bin\Release\AutoHotkey32.exe
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\bin\Release\MultiCATIA.catvba
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\bin\Release\CSharpTest.exe.config
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\bin\Release\CSharpTest.exe
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\bin\Release\CSharpTest.pdb
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\obj\Release\CSharpTest.csproj.AssemblyReference.cache
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\obj\Release\Interop.INFITF.dll
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\obj\Release\CSharpTest.csproj.ResolveComReference.cache
+D:\Documents\腾讯微云\Visual Studio\连接多进程CATIA\ConnectCATIA\CforCATIA\ConnectMultiCATIA\CSharpTest\obj\Release\CSharpTest.csproj.CoreCompileInputs.cache
