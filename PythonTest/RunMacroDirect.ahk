@@ -36,6 +36,13 @@ GroupAdd "宏库标题", "Macro libraries"
 GroupAdd "创建目录标题", "创建新的宏目录"
 GroupAdd "创建目录标题", "Create a new macro directory"
 
+; VBA 编辑器（IDE）：只用于“藏起来”，绝不可关闭 —— 它与 CATIA 主框架同进程
+GroupAdd "VBA编辑器", "ahk_class wndclass_desked_gsk"
+
+; !F11 冷启动时可能弹的「Launch VBA」提示框：只能点「否」，不能关
+GroupAdd "VBA启动框", "Launch VBA"
+GroupAdd "VBA启动框", "启动 VBA"
+
 ; 定时器只关闭“警告”类弹窗；加载宏库前再对同 PID 窗口做一轮完整清理
 SetTimer 关闭弹框, 1500
 
@@ -45,7 +52,7 @@ success := false
 lastError := ""
 Loop maxAttempts {
     CloseExistingMacroWindows()
-    关闭同PID窗口()
+    隐藏VBA编辑器()
     result := RunMacroFlow(catiaHwnd, macroDir)
     if (result.success) {
         success := true
@@ -98,16 +105,13 @@ ExitApp datUpdated ? 0 : 1
         }
 }
 
-; 加载宏库前的一轮清理：关闭同 PID 的所有可见顶层窗口（主窗口除外）
-关闭同PID窗口() {
-    global catiaHwnd, catiaPid
-    if (!catiaPid || !WinExist(catiaHwnd))
-        return
-    for hwnd in WinGetList("ahk_pid " catiaPid) {
-        if (hwnd = catiaHwnd)
-            continue
-        try WinClose hwnd
-    }
+; 加载宏库前：把 VBA 编辑器窗口**藏起来**（它弹出来会挡在宏窗口前面）
+; 🔴 只 WinHide，绝不 WinClose：VBA IDE 与 CATIA 主框架同进程，关闭它会连带整个 CATIA 退出
+;   （实测：WM_CLOSE 后 IDE 先隐藏，约 1.2s 后同进程的 CATIA 主框架消失）。
+; 🔴 不按 PID 区分：藏的是显示状态，别的实例的 IDE 被藏也无害，不必筛“是不是同一个进程”。
+隐藏VBA编辑器() {
+    for hwnd in WinGetList("ahk_group VBA编辑器")
+        try WinHide hwnd
 }
 
 ; ---------- 流程控制函数 ----------
@@ -115,6 +119,16 @@ ExitApp datUpdated ? 0 : 1
 RunMacroFlow(CATIA句柄, 宏库路径) {
     if (!EnsureCatiaWindow(CATIA句柄)) {
         return {success: false, error: "CATIA window not available"}
+    }
+
+    ; 冷 VBA 环境直接按 !F8 会崩退或卡死，所以每次尝试都先预热一遍（不判断是否已热）
+    预热VBA编辑器()
+    if (!WinExist(CATIA句柄)) {
+        return {success: false, error: "CATIA window lost during VBA warm-up"}
+    }
+    ; 预热把前台切给了 IDE，!F8 必须发回 CATIA
+    if (!EnsureCatiaWindow(CATIA句柄)) {
+        return {success: false, error: "CATIA window not active after VBA warm-up"}
     }
 
     宏标题句柄 := OpenMacrosDialog(CATIA句柄, 3)
@@ -354,4 +368,57 @@ RunMacroScript(宏标题句柄) {
             break
         }
     }
+}
+
+; ---------- VBA 编辑器预热 ----------
+; 目的：CATIA 的 VBA 环境从未初始化过时，直接 !F8 会崩退或卡住。
+; 做法：先 !F11 把 IDE 拉起来，一出现就 WinHide 收走，用户全程看不到。
+; 三条底线（踩过的坑，别改）：
+;   · 只 WinHide，绝不 WinClose —— IDE 与 CATIA 同进程，关它会连带 CATIA 退出；
+;   · !F11 只负责打开，不是开关，收起只能靠 WinHide；
+;   · 不判断有没有已开的 IDE，每次尝试都当冷环境走一遍。
+; 返回值：true = 见到并藏好；false = 超时没出现（无害，继续走 !F8）。
+预热VBA编辑器() {
+    Send "!{F11}"
+
+    编辑器 := 0
+    已点否 := 0
+    轮 := 0
+    起点 := A_TickCount
+    while (A_TickCount - 起点 < 30000) {
+        ; 轮询拿句柄：WinWait 的内部检测周期为 110~140ms，做不到“出现即藏”
+        列表 := WinGetList("ahk_group VBA编辑器")
+        if (列表.Length) {
+            编辑器 := 列表[1]
+            break
+        }
+        ; 「Launch VBA」框只能点「否」：点「是」会再弹选工程框，关掉则 IDE 根本不出现
+        if (Mod(轮, 10) = 0) {
+            启动框 := 取VBA启动框()
+            if (启动框 and 启动框 != 已点否) {
+                已点否 := 启动框 ; 同一个框只点一次，连点会变成双击让框重弹
+                点VBA启动框否(启动框)
+            }
+        }
+        轮 += 1
+        Sleep 25
+    }
+
+    if (!编辑器)
+        return false
+
+    ; 出现即藏：先用轮询里已拿到的句柄直藏（零间隙），再兜底扫一遍同时刻冒出的其它 IDE
+    try WinHide("ahk_id " 编辑器)
+    隐藏VBA编辑器()
+    return true
+}
+
+; 只取显示中的「Launch VBA」提示框
+取VBA启动框() {
+    return WinExist("ahk_group VBA启动框")
+}
+
+; 点「否」：直接按标准按钮位点 Button2，不做控件名兜底
+点VBA启动框否(框) {
+    try SendMessage 0xF5, 0, 0, "Button2", 框, , , , 3000
 }

@@ -1,5 +1,22 @@
 # Changelog / 更新日志
 
+## 2026-11-18
+
+### Added / 新增
+
+- `RunMacroDirect.ahk` warms up the VBA editor before pressing `!F8`: it sends `!F11`, polls for the `wndclass_desked_gsk` window and hides it the moment it appears (30s cap, no UI visible to the user). This fixes the crash / hang that happened when a CATIA instance had never initialized its VBA environment.
+  `RunMacroDirect.ahk` 在按 `!F8` 之前预热 VBA 编辑器：发 `!F11`，轮询 `wndclass_desked_gsk` 窗口，一出现立刻隐藏（上限 30 秒，用户全程看不到）。解决 CATIA 实例从未初始化过 VBA 环境时 `!F8` 崩退或卡死的问题。
+
+### Fixed / 修复
+
+- The pre-flight cleanup no longer closes every window of the target process. VBA IDE windows share CATIA's PID, and closing one takes the whole CATIA down; they are now only hidden (`隐藏VBA编辑器`), never closed.
+  加载前的清理不再关闭目标进程的所有窗口。VBA IDE 与 CATIA 同 PID，关闭它会连带整个 CATIA 退出；现在只隐藏、不关闭（`隐藏VBA编辑器`）。
+
+### Changed / 变更
+
+- `RunMacro` now waits up to 60 seconds for `<PID>.dat` instead of 30, so the warm-up cannot eat into the time the macro itself needs.
+  `RunMacro` 等待 `<PID>.dat` 的时间由 30 秒延长到 60 秒，避免预热占用宏本身的执行预算。
+
 ## 2026-11-01
 
 ### Added / 新增

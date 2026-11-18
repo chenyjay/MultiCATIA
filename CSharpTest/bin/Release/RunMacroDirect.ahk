@@ -36,6 +36,9 @@ GroupAdd "宏库标题", "Macro libraries"
 GroupAdd "创建目录标题", "创建新的宏目录"
 GroupAdd "创建目录标题", "Create a new macro directory"
 
+; VBA 编辑器（IDE）：只用于“藏起来”，绝不可关闭 —— 它与 CATIA 主框架同进程
+GroupAdd "VBA编辑器", "ahk_class wndclass_desked_gsk"
+
 ; 定时器只关闭“警告”类弹窗；加载宏库前再对同 PID 窗口做一轮完整清理
 SetTimer 关闭弹框, 1500
 
@@ -45,7 +48,7 @@ success := false
 lastError := ""
 Loop maxAttempts {
     CloseExistingMacroWindows()
-    关闭同PID窗口()
+    隐藏VBA编辑器()
     result := RunMacroFlow(catiaHwnd, macroDir)
     if (result.success) {
         success := true
@@ -98,15 +101,19 @@ ExitApp datUpdated ? 0 : 1
         }
 }
 
-; 加载宏库前的一轮清理：关闭同 PID 的所有可见顶层窗口（主窗口除外）
-关闭同PID窗口() {
-    global catiaHwnd, catiaPid
-    if (!catiaPid || !WinExist(catiaHwnd))
-        return
-    for hwnd in WinGetList("ahk_pid " catiaPid) {
-        if (hwnd = catiaHwnd)
-            continue
-        try WinClose hwnd
+; 加载宏库前：把 VBA 编辑器窗口**藏起来**（它弹出来会挡在宏窗口前面）
+; 🔴 只 WinHide，绝不 WinClose：VBA IDE 与 CATIA 主框架同进程，关闭它会连带整个 CATIA 退出
+;   （实测：WM_CLOSE 后 IDE 先隐藏，约 1.2s 后同进程的 CATIA 主框架消失）。
+; 🔴 不按 PID 区分：藏的是显示状态，别的实例的 IDE 被藏也无害，不必筛“是不是同一个进程”。
+隐藏VBA编辑器() {
+    旧值 := A_DetectHiddenWindows
+    DetectHiddenWindows False ; 只认显示中的窗口（已藏的不进列表，藏它们也是空操作）
+    try {
+        for hwnd in WinGetList("ahk_group VBA编辑器") {
+            try WinHide hwnd
+        }
+    } finally {
+        DetectHiddenWindows 旧值
     }
 }
 
