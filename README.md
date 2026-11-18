@@ -10,7 +10,7 @@ Demo Video:
 
 ## Demo
 
-![ConnectMultiCATIA demo](演示效果.gif)
+![ConnectMultiCATIA demo](demo.gif)
 
 ## Project Introduction
 
