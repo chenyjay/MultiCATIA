@@ -8,6 +8,10 @@
 
   【[免费]C#/VB.NET/Python/ VB6.0/Autohotkey 等外部com方式开发插件 同时支持多进程/多开/多版本CATIA V5】 https://www.bilibili.com/video/BV1xVuR6sEuZ/?share_source=copy_web&vd_source=ff408703398502819e8cb5740f417d38
 
+## 演示效果
+
+![演示效果](演示效果.gif)
+
 ## 项目简介
 
 ConnectMultiCATIA 是 CforCATIA.dll 的多语言调用示例集合，用于演示如何在 C#、VB.NET、Python、AutoHotkey 与 VB6 等外部进程中获取最前 CATIA 窗口的 COM 对象，并读取安装路径、当前文档等常用属性。本仓库面向需要在外部程序中驱动或检测多个 CATIA 会话的开发者，仅发布测试项目源码供用户在不同语言环境下验证集成效果。运行时所依赖的 DLL 为闭源组件，但已免费开放无限期使用，无需授权码或注册。
