@@ -1,0 +1,9 @@
+# 构建输出 / Build outputs
+bin/
+obj/
+__pycache__/
+*.pyc
+
+# Visual Studio
+.vs/
+*.user

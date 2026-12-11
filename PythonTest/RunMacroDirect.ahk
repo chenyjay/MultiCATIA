@@ -68,7 +68,7 @@ if (!success) {
     ExitApp 1
 }
 
-; 等待宏运行并生成 .dat，同时检测 CATIA 进程是否存活，最多等 30 秒
+; 等待宏运行并生成 .dat，同时检测 CATIA 进程是否存活，最多等 60 秒
 catiaPid := WinGetPID(catiaHwnd)
 datFile := macroDir "\CATIA\" catiaPid ".dat"
 prevTime := 0
@@ -77,7 +77,7 @@ if FileExist(datFile) {
 }
 startTime := A_TickCount
 datUpdated := false
-while (A_TickCount - startTime < 30000) {
+while (A_TickCount - startTime < 60000) {
     if (!ProcessExist(catiaPid)) {
         ExitApp 1
     }
@@ -178,6 +178,8 @@ CloseExistingMacroWindows() {
     CloseWindowGroup("宏标题")
     CloseWindowGroup("宏库标题")
     CloseWindowGroup("创建目录标题")
+    CloseWindowGroup("Unknown")
+    CloseWindowGroup("shapeWin")
 }
 
 ; 组条件再叠加目标 PID：多个 CATIA 实例同时运行时会话出各自的
