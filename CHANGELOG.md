@@ -7,6 +7,17 @@
 - The CATIA main window is now matched by "starts with `CATIA` and contains `V5`" instead of the hard-coded `CATIA V5` prefix, so branded builds such as `CATIA P3 V5` work in `CforCATIA_GetFrontmostObject` and in the auto-init watchdog.
   CATIA 主窗口匹配改为“以 `CATIA` 开头且包含 `V5`”，不再写死 `CATIA V5` 前缀；`CATIA P3 V5` 等品牌版本现在也能正常获取前台实例和触发新实例监听。
 
+### Changed / 变更
+
+- `RunMacroDirect.ahk` now really waits up to 60 seconds for `<PID>.dat`, matching the timeout documented for `RunMacro`; the script still had the old 30-second limit.
+  `RunMacroDirect.ahk` 现在真正按 60 秒等待 `<PID>.dat`，与 `RunMacro` 文档中的超时一致；此前脚本仍是旧的 30 秒。
+
+- The pre-flight cleanup also closes leftover "unknown command" / "syntax error" and Pad / ThickSurface dialogs, always scoped to the target CATIA PID.
+  预清理现在还会关闭残留的“未知命令 / 语法错误”和 Pad / ThickSurface 对话框，并始终按目标 CATIA 的 PID 过滤。
+
+- Removed tracked `bin/`, `obj/` and `__pycache__/` build outputs and added `.gitignore`.
+  移除仓库中跟踪的 `bin/`、`obj/`、`__pycache__/` 构建产物，并新增 `.gitignore`。
+
 ## 2026-11-18
 
 ### Added / 新增
