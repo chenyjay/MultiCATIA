@@ -1,5 +1,12 @@
 # Changelog / 更新日志
 
+## 2026-12-11
+
+### Fixed / 修复
+
+- The CATIA main window is now matched by "starts with `CATIA` and contains `V5`" instead of the hard-coded `CATIA V5` prefix, so branded builds such as `CATIA P3 V5` work in `CforCATIA_GetFrontmostObject` and in the auto-init watchdog.
+  CATIA 主窗口匹配改为“以 `CATIA` 开头且包含 `V5`”，不再写死 `CATIA V5` 前缀；`CATIA P3 V5` 等品牌版本现在也能正常获取前台实例和触发新实例监听。
+
 ## 2026-11-18
 
 ### Added / 新增

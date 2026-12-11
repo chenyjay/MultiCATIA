@@ -26,7 +26,7 @@ This repository only contains the VB6 test code. The C/C++ source of CforCATIA.d
 
 初始化成功后调用一次 `CforCATIA_StartAutoInitWatch()`，DLL 会在后台每 1 秒检测新启动的 `CNEXT.exe`：
 
-1. 新进程的主窗口（标题以 `CATIA V5` 开头）出现后开始计时，最多等待 3 分钟。
+1. 新进程的主窗口（标题以 `CATIA` 开头且包含 `V5`，兼容 `CATIA P3 V5` 等）出现后开始计时，最多等待 3 分钟。
 2. 用 `SendMessageTimeout(WM_NULL, 5 秒)` 判断该窗口是否就绪。
 3. 就绪后弹出 3 秒的置顶提示，询问是否初始化宏库：
    - **是**：立即加载宏库并生成 `<PID>.dat`，之后获取该实例时自动复用；
@@ -73,7 +73,7 @@ Theoretically, this method can connect to CATIA even when its COM interface is n
 
 Call `CforCATIA_StartAutoInitWatch()` once after a successful init. The DLL then polls for newly started `CNEXT.exe` processes every second:
 
-1. Timing starts when the new process's main window (title begins with `CATIA V5`) appears; it waits up to 3 minutes.
+1. Timing starts when the new process's main window (title starts with `CATIA` and contains `V5`, e.g. `CATIA P3 V5`) appears; it waits up to 3 minutes.
 2. The window is considered ready when `SendMessageTimeout(WM_NULL, 5 s)` succeeds.
 3. A 3-second topmost prompt then asks whether to initialize the macro library:
    - **Yes**: load the macro library immediately and create `<PID>.dat`, reused later for that instance;
