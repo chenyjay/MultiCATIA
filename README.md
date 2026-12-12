@@ -2,6 +2,8 @@
 
 [Changelog](CHANGELOG.md) · **English** · [中文](README.zh.md)
 
+This project can be abandoned, there’s a better solution now, see: https://github.com/zedeeee/Bifrost.git
+
 Demo Video:
 
   [https://youtu.be/FjJP3E2kWTg?si=1ssw2wEPVUOujkov](https://youtu.be/UFgfFF4EnaE)
