@@ -2,6 +2,8 @@
 
 [更新日志](CHANGELOG.md) · **中文** · [English](README.md)
 
+该项目可以废弃了, 有更好的方案了, 请见: https://github.com/zedeeee/Bifrost.git
+
 演示视频：
 
   [https://youtu.be/FjJP3E2kWTg?si=1ssw2wEPVUOujkov](https://youtu.be/UFgfFF4EnaE)
