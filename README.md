@@ -2,7 +2,9 @@
 
 [Changelog](CHANGELOG.md) · **English** · [中文](README.zh.md)
 
-This project can be abandoned, there’s a better solution now, see: https://github.com/zedeeee/Bifrost.git
+This project can be abandoned, there’s a better solution now, see 
+  proposal 1: https://gitee.com/chenyjay/RelayCATIA.git
+  proposal 2: https://github.com/zedeeee/Bifrost.git
 
 Demo Video:
 
