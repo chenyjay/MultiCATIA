@@ -2,7 +2,9 @@
 
 [更新日志](CHANGELOG.md) · **中文** · [English](README.md)
 
-该项目可以废弃了, 有更好的方案了, 请见: https://github.com/zedeeee/Bifrost.git
+该项目可以废弃了, 有更好的方案了, 请见
+方案一: https://gitee.com/chenyjay/RelayCATIA.git
+方案二: https://github.com/zedeeee/Bifrost.git
 
 演示视频：
 
